@@ -1,4 +1,3 @@
-
 local THUMBSTICK_INPUT_START_RADIUS = 0.4
 local THUMBSTICK_INPUT_RELEASE_RADIUS = 0.2
 local THUMBSTICK_MANUAL_ROTATION_ANGLE = math.rad(22.5)
@@ -10,9 +9,9 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 
-local sauceVR = script:FindFirstAncestor("sauceVR")
-local BaseController = require(sauceVR.Components.Controllers.BaseController)
-local Utils = require(sauceVR.Util.Utils)
+local rootFolder = script:FindFirstAncestor("JuneVR") or script:FindFirstAncestor("sauceVR")
+local BaseController = require(rootFolder.Components.Controllers.BaseController)
+local Utils = require(rootFolder.Util.Utils)
 
 local GorillaLocomotionController = {}
 GorillaLocomotionController.super = BaseController
@@ -20,39 +19,39 @@ GorillaLocomotionController.oldHeadScale = workspace.CurrentCamera.HeadScale
 GorillaLocomotionController.oldGravity = workspace.Gravity
 
 GorillaLocomotionController.partOffsets = {
-    ["RightUpperLeg"] = {Part = "RUA", Offset = Vector3.new(0,.5,0)},
-    ["RightLowerLeg"] = {Part = "RUA", Offset = Vector3.new(0,-.5,0)},
-    ["RightUpperArm"] = {Part = "RLA", Offset = Vector3.new(0,.5,0)},
-    ["RightLowerArm"] = {Part = "RLA", Offset = Vector3.new(0,-.5,0)},
-    ["LeftUpperLeg"] = {Part = "LUA", Offset = Vector3.new(0,.5,0)},
-    ["LeftLowerLeg"] = {Part = "LUA", Offset = Vector3.new(0,-.5,0)},
-    ["LeftUpperArm"] = {Part = "LLA", Offset = Vector3.new(0,.5,0)},
-    ["LeftLowerArm"] = {Part = "LLA", Offset = Vector3.new(0,-.5,0)},
-    ["LeftFoot"] = {Part = "RUA", Offset = Vector3.new(0,0,0)},
-    ["RightFoot"] = {Part = "LUA", Offset = Vector3.new(0,0,0)},
+    ["RightUpperLeg"] = {Part = "RUA", Offset = Vector3.new(0, 0.5, 0)},
+    ["RightLowerLeg"] = {Part = "RUA", Offset = Vector3.new(0, -0.5, 0)},
+    ["RightUpperArm"] = {Part = "RLA", Offset = Vector3.new(0, 0.5, 0)},
+    ["RightLowerArm"] = {Part = "RLA", Offset = Vector3.new(0, -0.5, 0)},
+    ["LeftUpperLeg"] = {Part = "LUA", Offset = Vector3.new(0, 0.5, 0)},
+    ["LeftLowerLeg"] = {Part = "LUA", Offset = Vector3.new(0, -0.5, 0)},
+    ["LeftUpperArm"] = {Part = "LLA", Offset = Vector3.new(0, 0.5, 0)},
+    ["LeftLowerArm"] = {Part = "LLA", Offset = Vector3.new(0, -0.5, 0)},
+    ["LeftFoot"] = {Part = "RUA", Offset = Vector3.new(0, 0, 0)},
+    ["RightFoot"] = {Part = "LUA", Offset = Vector3.new(0, 0, 0)},
 
-    ["Right Leg"] = {Part = "RUA", Offset = Vector3.new(0,-0,0)},
-    ["Right Arm"]  = {Part = "RLA", Offset = Vector3.new(0,-0,0)},
-    ["Left Leg"] = {Part = "LUA", Offset = Vector3.new(0,-0,0)},
-    ["Left Arm"]  = {Part = "LLA", Offset = Vector3.new(0,-0,0)},
+    ["Right Leg"] = {Part = "RUA", Offset = Vector3.new(0, 0, 0)},
+    ["Right Arm"] = {Part = "RLA", Offset = Vector3.new(0, 0, 0)},
+    ["Left Leg"] = {Part = "LUA", Offset = Vector3.new(0, 0, 0)},
+    ["Left Arm"] = {Part = "LLA", Offset = Vector3.new(0, 0, 0)},
 }
 
-function GorillaLocomotionController:solveIK(originCF, targetPos, l1, l2)	
-	local localized = originCF:pointToObjectSpace(targetPos)
-	local localizedUnit = localized.unit
-	local l3 = localized.magnitude
-	local axis = Vector3.new(0, 0, -1):Cross(localizedUnit)
-	local angle = math.acos(-localizedUnit.Z)
-	local planeCF = originCF * CFrame.fromAxisAngle(axis, angle)
-	if l3 < math.max(l2, l1) - math.min(l2, l1) then
-		return planeCF * CFrame.new(0, 0,  math.max(l2, l1) - math.min(l2, l1) - l3), -math.pi/2, math.pi
-	elseif l3 > l1 + l2 then
-		return planeCF, math.pi/2, 0
-	else
-		local a1 = -math.acos((-(l2 * l2) + (l1 * l1) + (l3 * l3)) / (2 * l1 * l3))
-		local a2 = math.acos(((l2  * l2) - (l1 * l1) + (l3 * l3)) / (2 * l2 * l3))
-		return planeCF, a1 + math.pi/2, a2 - a1
-	end
+function GorillaLocomotionController:solveIK(originCF, targetPos, l1, l2)
+    local localized = originCF:pointToObjectSpace(targetPos)
+    local localizedUnit = localized.unit
+    local l3 = localized.magnitude
+    local axis = Vector3.new(0, 0, -1):Cross(localizedUnit)
+    local angle = math.acos(-localizedUnit.Z)
+    local planeCF = originCF * CFrame.fromAxisAngle(axis, angle)
+    if l3 < math.max(l2, l1) - math.min(l2, l1) then
+        return planeCF * CFrame.new(0, 0, math.max(l2, l1) - math.min(l2, l1) - l3), -math.pi / 2, math.pi
+    elseif l3 > l1 + l2 then
+        return planeCF, math.pi / 2, 0
+    else
+        local a1 = -math.acos((-(l2 * l2) + (l1 * l1) + (l3 * l3)) / (2 * l1 * l3))
+        local a2 = math.acos(((l2 * l2) - (l1 * l1) + (l3 * l3)) / (2 * l2 * l3))
+        return planeCF, a1 + math.pi / 2, a2 - a1
+    end
 end
 
 function GorillaLocomotionController:Enable()
@@ -69,62 +68,65 @@ function GorillaLocomotionController:Enable()
         return
     end
 
-    --Storing Values
+    -- Storing Values
     self.HandSize = self.Character.PhysicalLeftHand.Size
     self.HandPhysicalProperties = self.Character.PhysicalLeftHand.CustomPhysicalProperties
+    self.RootPhysicalProperties = self.Character.Humanoid.RootPart.CustomPhysicalProperties
 
-    self.RootPhysicalProperties = self.Character.Humanoid.RootPart.CustomPhysicalProperties 
+    -- Change Hand and RootPart Properties
+    self.Character.PhysicalLeftHand.Size = Vector3.new(1, 1, 0.5)
+    self.Character.PhysicalRightHand.Size = Vector3.new(1, 1, 0.5)
 
-    --Change Hand and RootPart Properties 
-    self.Character.PhysicalLeftHand.Size = Vector3.new(1,1,.5)
-    self.Character.PhysicalRightHand.Size = Vector3.new(1,1,.5)
+    self.Character.PhysicalLeftHand.CustomPhysicalProperties = PhysicalProperties.new(10, 1000, -100, 100, 100)
+    self.Character.PhysicalRightHand.CustomPhysicalProperties = PhysicalProperties.new(10, 1000, -100, 100, 100)
+    self.Character.Humanoid.RootPart.CustomPhysicalProperties = PhysicalProperties.new(17, 100, 0, 100, 100)
 
-    self.Character.PhysicalLeftHand.CustomPhysicalProperties = PhysicalProperties.new(10, 1000, -100, 100,100)
-    self.Character.PhysicalRightHand.CustomPhysicalProperties = PhysicalProperties.new(10, 1000, -100, 100,100)
-
-    self.Character.Humanoid.RootPart.CustomPhysicalProperties = PhysicalProperties.new(17, 100, 0, 100,100)
-
-    --Create parts for gorilla arms
+    -- Create parts for gorilla arms
     self.Parts = Instance.new("Folder")
     self.Parts.Name = "Gorilla Parts"
     self.Parts.Parent = self.Character.Model
 
-    
-    local RUA, RLA, LUA, LLA, RH, LH = Instance.new("Part"), Instance.new("Part"), Instance.new("Part"), Instance.new("Part"), Instance.new("Part"), Instance.new("Part") do
-        RUA.Name = "RUA"; RUA.Size = Vector3.new(1, 2, 1); RUA.CanCollide = false; RUA.Parent = self.Parts
-        RLA.Name = "RLA"; RLA.Size = Vector3.new(1, 2, 1); RLA.CanCollide = false; RLA.Parent = self.Parts
-        LUA.Name = "LUA"; LUA.Size = Vector3.new(1, 2, 1); LUA.CanCollide = false; LUA.Parent = self.Parts
-        LLA.Name = "LLA"; LLA.Size = Vector3.new(1, 2, 1); LLA.CanCollide = false; LLA.Parent = self.Parts
-        RH.Name = "RH"; RH.Size = Vector3.new(0.7, 0.7, 0.7); RH.CanCollide = false; RH.Parent = self.Parts
-        LH.Name = "LH"; LH.Size = Vector3.new(0.7, 0.7, 0.7); LH.CanCollide = false;  LH.Parent = self.Parts
+    local RUA, RLA, LUA, LLA, RH, LH = Instance.new("Part"), Instance.new("Part"), Instance.new("Part"), Instance.new("Part"), Instance.new("Part"), Instance.new("Part")
+    do
+        RUA.Name = "RUA"; RUA.Size = Vector3.new(1, 2, 1); RUA.CanCollide = false; RUA.Transparency = 1; RUA.Parent = self.Parts
+        RLA.Name = "RLA"; RLA.Size = Vector3.new(1, 2, 1); RLA.CanCollide = false; RLA.Transparency = 1; RLA.Parent = self.Parts
+        LUA.Name = "LUA"; LUA.Size = Vector3.new(1, 2, 1); LUA.CanCollide = false; LUA.Transparency = 1; LUA.Parent = self.Parts
+        LLA.Name = "LLA"; LLA.Size = Vector3.new(1, 2, 1); LLA.CanCollide = false; LLA.Transparency = 1; LLA.Parent = self.Parts
+        RH.Name = "RH"; RH.Size = Vector3.new(0.7, 0.7, 0.7); RH.CanCollide = false; RH.Transparency = 1; RH.Parent = self.Parts
+        LH.Name = "LH"; LH.Size = Vector3.new(0.7, 0.7, 0.7); LH.CanCollide = false; LH.Transparency = 1; LH.Parent = self.Parts
     end
 
     local torso = self.Character.Parts.UpperTorso
 
-    local rightShoulder, RSHOULDER_C0_CACHE = Utils:createMotor(torso, RUA, self.Character.Attachments.UpperTorso.RightShoulderRigAttachment.CFrame, CFrame.new(0,1,0), "RS");
-    local rightElbow, RELBOW_C0_CACHE = Utils:createMotor(RUA, RLA, CFrame.new(0,-1,0), CFrame.new(0,1,0), "RE");
-    local rightWrist = Utils:createMotor(RLA, RH, CFrame.new(0,-0.5,0), CFrame.new(0,0.5,0), "RW");
-    local leftShoulder, LSHOULDER_C0_CACHE = Utils:createMotor(torso, LUA, self.Character.Attachments.UpperTorso.LeftShoulderRigAttachment.CFrame, CFrame.new(0,1,0), "LS");
-    local leftElbow, LELBOW_C0_CACHE = Utils:createMotor(LUA, LLA, CFrame.new(0,-1,0), CFrame.new(0,1,0), "LE");
-    local leftWrist = Utils:createMotor(LLA, LH, CFrame.new(0,-0.5,0), CFrame.new(0,0.5,0), "LW");
+    local rightShoulder, RSHOULDER_C0_CACHE = Utils:createMotor(torso, RUA, self.Character.Attachments.UpperTorso.RightShoulderRigAttachment.CFrame, CFrame.new(0, 1, 0), "RS")
+    local rightElbow, RELBOW_C0_CACHE = Utils:createMotor(RUA, RLA, CFrame.new(0, -1, 0), CFrame.new(0, 1, 0), "RE")
+    local rightWrist = Utils:createMotor(RLA, RH, CFrame.new(0, -0.5, 0), CFrame.new(0, 0.5, 0), "RW")
+    local leftShoulder, LSHOULDER_C0_CACHE = Utils:createMotor(torso, LUA, self.Character.Attachments.UpperTorso.LeftShoulderRigAttachment.CFrame, CFrame.new(0, 1, 0), "LS")
+    local leftElbow, LELBOW_C0_CACHE = Utils:createMotor(LUA, LLA, CFrame.new(0, -1, 0), CFrame.new(0, 1, 0), "LE")
+    local leftWrist = Utils:createMotor(LLA, LH, CFrame.new(0, -0.5, 0), CFrame.new(0, 0.5, 0), "LW")
 
-    local RUPPER_LENGTH	= math.abs(rightShoulder.C1.Y) + math.abs(rightElbow.C0.Y)
+    local RUPPER_LENGTH = math.abs(rightShoulder.C1.Y) + math.abs(rightElbow.C0.Y)
     local RLOWER_LENGTH = math.abs(rightElbow.C1.Y) + math.abs(rightWrist.C0.Y) + math.abs(rightWrist.C1.Y)
     local LUPPER_LENGTH = math.abs(leftShoulder.C1.Y) + math.abs(leftElbow.C0.Y)
     local LLOWER_LENGTH = math.abs(leftElbow.C1.Y) + math.abs(leftWrist.C0.Y) + math.abs(leftWrist.C1.Y)
 
-    --Handle inverse kinematics for arms
+    -- Handle inverse kinematics for arms + claim network ownership for replication
     table.insert(self.Events, RunService.Heartbeat:Connect(function()
+        if sethiddenproperty then
+            pcall(sethiddenproperty, Players.LocalPlayer, "SimulationRadius", math.huge)
+        end
+
         local RshoulderCFrame = torso.CFrame * RSHOULDER_C0_CACHE
         local RplaneCF, RshoulderAngle, RelbowAngle = self:solveIK(RshoulderCFrame, self.Character.PhysicalRightHand.Position, RUPPER_LENGTH, RLOWER_LENGTH)
         local LshoulderCFrame = torso.CFrame * LSHOULDER_C0_CACHE
         local LplaneCF, LshoulderAngle, LelbowAngle = self:solveIK(LshoulderCFrame, self.Character.PhysicalLeftHand.Position, LUPPER_LENGTH, LLOWER_LENGTH)
+
         rightShoulder.C0 = torso.CFrame:toObjectSpace(RplaneCF) * CFrame.Angles(RshoulderAngle, 0, 0)
         rightElbow.C0 = RELBOW_C0_CACHE * CFrame.Angles(RelbowAngle, 0, 0)
         leftShoulder.C0 = torso.CFrame:toObjectSpace(LplaneCF) * CFrame.Angles(LshoulderAngle, 0, 0)
         leftElbow.C0 = LELBOW_C0_CACHE * CFrame.Angles(LelbowAngle, 0, 0)
     end))
-    
+
     table.insert(self.Events, RunService.Stepped:Connect(function()
         rightShoulder.Transform = CFrame.new()
         rightElbow.Transform = CFrame.new()
@@ -132,26 +134,23 @@ function GorillaLocomotionController:Enable()
         leftShoulder.Transform = CFrame.new()
         leftElbow.Transform = CFrame.new()
         leftWrist.Transform = CFrame.new()
-    end))
-
-    table.insert(self.Events, RunService.Stepped:Connect(function()
         self.Character.Humanoid.RootPart.CanCollide = true
     end))
 
-    --Hide unwanted parts
-    for _,part in pairs(self.Character.RealCharacter:GetChildren()) do
+    -- Show RealCharacter limbs (replicated to other players) and hide local RenderCharacter limbs
+    for _, part in pairs(self.Character.RealCharacter:GetChildren()) do
         if part:IsA("BasePart") and self.partOffsets[part.Name] then
             part.Transparency = 0
         end
     end
 
-    for _,part in pairs(self.Character.RenderCharacter:GetChildren()) do
+    for _, part in pairs(self.Character.RenderCharacter:GetChildren()) do
         if part:IsA("BasePart") and self.partOffsets[part.Name] then
             part.Transparency = 1
         end
     end
 
-    for name,align in pairs(self.Character.Aligns) do
+    for name, align in pairs(self.Character.Aligns) do
         if self.partOffsets[name] then
             align.Part1 = self.Parts[self.partOffsets[name].Part]
             align.offset = self.partOffsets[name].Offset
@@ -167,7 +166,7 @@ function GorillaLocomotionController:Disable()
     workspace.Gravity = self.oldGravity
 
     if self.Events then
-        for _,Event in pairs(self.Events) do
+        for _, Event in pairs(self.Events) do
             Event:Disconnect()
         end
         self.Events = {}
@@ -177,34 +176,35 @@ function GorillaLocomotionController:Disable()
         return
     end
 
-    --Revert properties
     if self.Character.PhysicalLeftHand and self.Character.PhysicalRightHand then
         self.Character.PhysicalLeftHand.Size = self.HandSize
         self.Character.PhysicalRightHand.Size = self.HandSize
 
         self.Character.PhysicalLeftHand.CustomPhysicalProperties = self.HandPhysicalProperties
         self.Character.PhysicalRightHand.CustomPhysicalProperties = self.HandPhysicalProperties
-
         self.Character.Humanoid.RootPart.CustomPhysicalProperties = self.RootPhysicalProperties
 
-        --Realign parts
-        for name,align in pairs(self.Character.Aligns) do
+        for name, align in pairs(self.Character.Aligns) do
             if self.partOffsets[name] then
                 align.Reset()
             end
         end
     end
 
-    self.Parts:Destroy()
+    if self.Parts then
+        self.Parts:Destroy()
+        self.Parts = nil
+    end
+
     self.Character.Humanoid.PlatformStand = false
 
-    for _,part in pairs(self.Character.RealCharacter:GetChildren()) do
+    for _, part in pairs(self.Character.RealCharacter:GetChildren()) do
         if part:IsA("BasePart") and self.partOffsets[part.Name] then
             part.Transparency = 1
         end
     end
 
-    for _,part in pairs(self.Character.RenderCharacter:GetChildren()) do
+    for _, part in pairs(self.Character.RenderCharacter:GetChildren()) do
         if part:IsA("BasePart") and self.partOffsets[part.Name] then
             part.Transparency = 0
         end
@@ -217,10 +217,18 @@ function GorillaLocomotionController:UpdateVehicleSeat()
         return
     end
 
-    local ThumbstickPosition = VRInputService:GetThumbstickPosition(Enum.KeyCode.Thumbstick1)
-    if ThumbstickPosition.Magnitude < THUMBSTICK_DEADZONE_RADIUS then
-        ThumbstickPosition = Vector3.new(0,0,0)
+    local ThumbstickPosition = Vector3.new(0, 0, 0)
+    for _, input in ipairs(UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1)) do
+        if input.KeyCode == Enum.KeyCode.Thumbstick1 then
+            ThumbstickPosition = input.Position
+            break
+        end
     end
+
+    if ThumbstickPosition.Magnitude < THUMBSTICK_DEADZONE_RADIUS then
+        ThumbstickPosition = Vector3.new(0, 0, 0)
+    end
+
     local ForwardDirection = (UserInputService:IsKeyDown(Enum.KeyCode.W) and 1 or 0) + (UserInputService:IsKeyDown(Enum.KeyCode.S) and -1 or 0) + ThumbstickPosition.Y
     local SideDirection = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) + (UserInputService:IsKeyDown(Enum.KeyCode.A) and -1 or 0) + ThumbstickPosition.X
 
@@ -228,52 +236,46 @@ function GorillaLocomotionController:UpdateVehicleSeat()
     SeatPart.SteerFloat = SideDirection
 end
 
-
 function GorillaLocomotionController:UpdateCharacter()
-    --Update the base character.
     if not self.Character then
         return
     end
 
     self.super:UpdateCharacter()
-    
+
     if not self.ClimbingRight and not self.ClimbingLeft and not self.Character.Humanoid.Sit then
         self.Character.Humanoid.PlatformStand = true
     else
         self.Character.Humanoid.PlatformStand = false
     end
 
-    --Snap rotate the character.
-    --Update and fetch the right joystick's state.
     local DirectionState, RadiusState, StateChange = self.super:GetJoystickState(self.JoystickState)
-    
-    --Snap rotate the character.
-    local TurnGyro = self.Character.Parts.HumanoidRootPart:FindFirstChild("TurnGyro")
-    local HumanoidRootPart =  self.Character.Parts.HumanoidRootPart
-
+    local HumanoidRootPart = self.Character.Parts.HumanoidRootPart
+    local TurnGyro = HumanoidRootPart:FindFirstChild("TurnGyro")
 
     if StateChange == "Extended" then
         if not self.Character.Humanoid.Sit then
+            local angle = 0
             if DirectionState == "Left" then
-                --Turn the player to the left
-                TurnGyro.MaxTorque = Vector3.new(0,0,0)
-
-                local goalCF = CFrame.new(HumanoidRootPart.Position) * CFrame.Angles(0, THUMBSTICK_MANUAL_ROTATION_ANGLE, 0) * (CFrame.new(-HumanoidRootPart.Position) * HumanoidRootPart.CFrame) do
-                    local goalTween = TweenService:Create(HumanoidRootPart,TweenInfo.new(0.1),{["CFrame"] = goalCF})
-                    goalTween:Play()
-                    goalTween.Completed:Wait()
-                end
+                angle = THUMBSTICK_MANUAL_ROTATION_ANGLE
             elseif DirectionState == "Right" then
-                --Turn the player to the right.
-                TurnGyro.MaxTorque = Vector3.new(0,0,0)
-
-                local goalCF = CFrame.new(HumanoidRootPart.Position) * CFrame.Angles(0, -THUMBSTICK_MANUAL_ROTATION_ANGLE, 0) * (CFrame.new(-HumanoidRootPart.Position) * HumanoidRootPart.CFrame) do
-                    local goalTween = TweenService:Create(HumanoidRootPart,TweenInfo.new(0.1),{["CFrame"] = goalCF})
-                    goalTween:Play()
-                    goalTween.Completed:Wait()
-                end
+                angle = -THUMBSTICK_MANUAL_ROTATION_ANGLE
             end
-            TurnGyro.MaxTorque = Vector3.new(9e9,2000,9e9)
+
+            if angle ~= 0 then
+                if TurnGyro then
+                    TurnGyro.MaxTorque = Vector3.new(0, 0, 0)
+                end
+
+                local goalCF = CFrame.new(HumanoidRootPart.Position) * CFrame.Angles(0, angle, 0) * (CFrame.new(-HumanoidRootPart.Position) * HumanoidRootPart.CFrame)
+                local goalTween = TweenService:Create(HumanoidRootPart, TweenInfo.new(0.1), { CFrame = goalCF })
+                goalTween.Completed:Connect(function()
+                    if TurnGyro then
+                        TurnGyro.MaxTorque = Vector3.new(9e9, 2000, 9e9)
+                    end
+                end)
+                goalTween:Play()
+            end
         else
             if DirectionState == "Forward" then
                 self.Character.Humanoid.Jump = true
@@ -281,12 +283,7 @@ function GorillaLocomotionController:UpdateCharacter()
         end
     end
 
-
-    --Update the vehicle seat.
     self:UpdateVehicleSeat()
 end
-
-
-
 
 return GorillaLocomotionController
