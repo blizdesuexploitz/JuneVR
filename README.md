@@ -1,7 +1,7 @@
 <div align="center">
 	<a href="https://github.com/saucekid/sauceVR"><img src="assets/images/logo.png" alt="sauceVR logo" width="256"></img></a>
 	<br>
-	<a href="https://github.com/richie0866/Rostruct/releases/latest"><img src="https://img.shields.io/github/v/release/saucekid/sauceVR?include_prereleases" alt="Latest Release" /></a>
+	<a href="https://github.com/richie0866/Rostruct/releases/latest"><img src="https://img.shields.io/github/v/release/blizdesuexploitz/JuneVR?include_prereleases" alt="Latest Release" /></a>
 	<br>
 	Roblox Universal Full-Body VR
 </div>
@@ -16,7 +16,7 @@ You can also use the loadstring:
 
 ```lua
 loadstring(
-	game:HttpGetAsync("https://raw.githubusercontent.com/saucekid/sauceVR/main/package.lua")
+	game:HttpGetAsync("https://raw.githubusercontent.com/blizdesuexploitz/JuneVR/main/package.lua")
 )()
 ```
 
@@ -39,6 +39,7 @@ All options are configurable in the UI
 
 `cl1ents` - Arm solver
 
+`june/junii` - Attempt to fix mostly and skidded loadstrings
 ## License
 
 sauceVR is available under the MIT license. See [LICENSE](https://github.com/saucekid/sauceVR/blob/main/LICENSE) for more details.
