@@ -9,7 +9,7 @@
 
 ## Install
 
-To install sauceVR for your script executor, save the `package.lua` file located in this repository to your `scripts/` folder.
+To install JuneVR for your script executor, save the `package.lua` file located in this repository to your `scripts/` folder.
 
 
 You can also use the loadstring:
@@ -39,7 +39,7 @@ All options are configurable in the UI
 
 `cl1ents` - Arm solver
 
-`june/junii` - Attempt to fix mostly and skidded loadstrings
+`june` - Attempt to fix mostly and skidded loadstrings
 ## License
 
 sauceVR is available under the MIT license. See [LICENSE](https://github.com/saucekid/sauceVR/blob/main/LICENSE) for more details.
